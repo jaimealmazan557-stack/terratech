@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraTech Pro - Gestión Total</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; background: #080808; color: #f0f0f0; 
+            margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* LOGO */
+        .logo-container { margin: 10px auto; max-width: 160px; animation: pulse 3s infinite; }
+        @keyframes pulse { 0%, 100% { filter: drop-shadow(0 0 5px #0f8); } 50% { filter: drop-shadow(0 0 15px #0f8); } }
+        .logo-img { width: 100%; }
+
+        /* TABS */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; max-width: 800px; }
+        .tab-btn { 
+            flex: 1; padding: 12px; background: #1a1a1a; border: 1px solid #333; 
+            color: #888; cursor: pointer; border-radius: 10px; font-weight: bold; transition: 0.3s;
+        }
+        .tab-btn.active { background: #00ff88; color: #000; border-color: #00ff88; }
+
+        .tab-content { display: none; width: 100%; max-width: 1000px; animation: fadeIn 0.4s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* DASHBOARD */
+        .dashboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .card { 
+            background: #111; padding: 20px; border-radius: 20px; 
+            width: 320px; border: 1px solid #222;
+        }
+
+        /* BARRAS */
+        .param-bar-container { background: #222; border-radius: 8px; height: 10px; width: 100%; margin: 8px 0 15px 0; overflow: hidden; }
+        .param-bar-fill { height: 100%; background: #00ff88; width: 0%; transition: width 1s; box-shadow: 0 0 8px #0f8; }
+
+        .sensor-val-large { font-size: 2.5rem; color: #00ff88; font-weight: 800; margin: 0; }
+        .label { color: #888; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; display: block; }
+
+        /* BIBLIOTECA */
+        .info-card {
+            background: #111; padding: 20px; border-radius: 20px; border: 1px solid #333;
+            display: flex; flex-wrap: wrap; gap: 20px; align-items: center; text-align: left;
+        }
+        .info-photo { width: 180px; height: 180px; border-radius: 15px; object-fit: cover; border: 2px solid #0f8; }
+        
+        select {
+            width: 100%; padding: 10px; background: #1a1a1a; color: #0f8;
+            border: 1px solid #0f8; border-radius: 8px; margin-bottom: 15px;
+        }
+
+        /* CONTROLES */
+        .control-box { border-left: 3px solid #00ff88; padding-left: 12px; margin-bottom: 15px; text-align: left; }
+        input[type=range] { width: 100%; accent-color: #00ff88; cursor: pointer; }
+        
+        button { 
+            background: #00ff88; color: #000; border: none; padding: 15px; 
+            border-radius: 12px; width: 100%; font-weight: 900; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container"><img src="LOGO.jpeg" class="logo-img"></div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('control')">CONTROLES</button>
+        <button class="tab-btn" onclick="openTab('enciclopedia')">BIBLIOTECA</button>
+    </div>
+
+    <div id="control" class="tab-content active">
+        <div class="dashboard">
+            <div class="card">
+                <p class="label">Lecturas en Vivo</p>
+                <div>
+                    <span class="label">Temperatura</span>
+                    <p class="sensor-val-large"><span id="tempActual">--</span>°C</p>
+                    <div class="param-bar-container"><div id="barTemp" class="param-bar-fill"></div></div>
+                </div>
+                <div>
+                    <span class="label">Humedad Aire</span>
+                    <p class="sensor-val-large"><span id="humActual">--</span>%</p>
+                    <div class="param-bar-container"><div id="barHum" class="param-bar-fill"></div></div>
+                </div>
+                <div>
+                    <span class="label">Humedad Suelo</span>
+                    <p class="sensor-val-large"><span id="soilActual">--</span>%</p>
+                    <div class="param-bar-container"><div id="barSoil" class="param-bar-fill" style="background:#00b4ff; box-shadow: 0 0 8px #00b4ff;"></div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="label">Ajustes Personalizados</p>
+                <div class="control-box">
+                    <p class="label">Temp: <span id="valT" style="color:#0f8">25</span>°C</p>
+                    <input type="range" id="setT" min="15" max="45" value="25">
+                </div>
+                <div class="control-box">
+                    <p class="label">Hum. Aire: <span id="valHA" style="color:#0f8">60</span>%</p>
+                    <input type="range" id="setHA" min="10" max="95" value="60">
+                </div>
+                <div class="control-box">
+                    <p class="label">Hum. Suelo: <span id="valHS" style="color:#00b4ff">50</span>%</p>
+                    <input type="range" id="setHS" min="10" max="95" value="50">
+                </div>
+                <button id="btnGuardar">SINCRONIZAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="enciclopedia" class="tab-content">
+        <div class="info-card">
+            <img src="https://via.placeholder.com/180?text=TerraTech" id="animalPhoto" class="info-photo">
+            <div class="info-text">
+                <select id="speciesSelect">
+                    <option value="">🔍 Elige una especie...</option>
+                    <optgroup label="Reptiles">
+                        <option value="gecko_leo">Gecko Leopardo</option>
+                        <option value="dragon_barbudo">Dragón Barbudo</option>
+                        <option value="geco_crestado">Geco Crestado</option>
+                        <option value="serpiente_maiz">Serpiente del Maíz</option>
+                        <option value="tortuga_rusa">Tortuga Rusa</option>
+                        <option value="iguana_verde">Iguana Verde</option>
+                        <option value="python_regius">Pitón Real</option>
+                    </optgroup>
+                    <optgroup label="Arácnidos y Escorpiones">
+                        <option value="tarantula_roja">Tarántula Rodillas Rojas</option>
+                        <option value="escorpion_emp">Escorpión Emperador</option>
+                        <option value="tarantula_azul">Tarántula Azul Cobalto</option>
+                        <option value="escorpion_desierto">Escorpión del Desierto</option>
+                    </optgroup>
+                    <optgroup label="Pequeños Mamíferos">
+                        <option value="hamster_enano">Hámster Enano</option>
+                        <option value="jerbo">Jerbo de Mongolia</option>
+                        <option value="erizo">Erizo Africano</option>
+                        <option value="cobaya">Cobaya / Cuy</option>
+                        <option value="chinchilla">Chinchilla</option>
+                    </optgroup>
+                </select>
+                <h2 id="animalName" style="color:#0f8; margin:0;">Biblioteca</h2>
+                <p id="animalDesc" style="color:#bbb; font-size:0.9rem;">Selecciona un animal para ver su ficha y cargar sus parámetros de aire y suelo.</p>
+                <div id="animalStats" style="color:#0f8; font-weight:bold; margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC022M1mLIi0n8jtkn6dLGmwB0hkjU4Gd0",
+            authDomain: "velocidad-extrema.firebaseapp.com",
+            databaseURL: "https://velocidad-extrema.firebaseio.com",
+            projectId: "velocidad-extrema",
+            storageBucket: "velocidad-extrema.firebasestorage.app",
+            messagingSenderId: "841187673969",
+            appId: "1:841187673969:web:da9cfc81d2a3332a0c98d0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const speciesDB = {
+            "gecko_leo": { name: "Gecko Leopardo", temp: 30, humA: 45, humS: 30, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Eublepharis_macularius_2.jpg/320px-Eublepharis_macularius_2.jpg", desc: "Suelo seco con un refugio húmedo." },
+            "dragon_barbudo": { name: "Dragón Barbudo", temp: 33, humA: 35, humS: 20, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Pogona_vitticeps02.JPG/320px-Pogona_vitticeps02.JPG", desc: "Ambiente desértico y suelo muy seco." },
+            "geco_crestado": { name: "Geco Crestado", temp: 24, humA: 75, humS: 60, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Correlophus_ciliatus.jpg/320px-Correlophus_ciliatus.jpg", desc: "Arbóreo, requiere mucha humedad ambiental." },
+            "serpiente_maiz": { name: "Serpiente del Maíz", temp: 27, humA: 50, humS: 40, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Corn_Snake_Adult.jpg/320px-Corn_Snake_Adult.jpg", desc: "Resistente y dócil, suelo ligeramente húmedo." },
+            "tortuga_rusa": { name: "Tortuga Rusa", temp: 26, humA: 40, humS: 30, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Testudo_horsfieldii.JPG/320px-Testudo_horsfieldii.JPG", desc: "Necesita sustrato profundo para excavar." },
+            "iguana_verde": { name: "Iguana Verde", temp: 30, humA: 80, humS: 60, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Green_Iguana_Breadfruit_Tree.jpg/320px-Green_Iguana_Breadfruit_Tree.jpg", desc: "Tropical, requiere mucha humedad y espacio." },
+            "python_regius": { name: "Pitón Real", temp: 31, humA: 60, humS: 50, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Ball_python_lucy.JPG/320px-Ball_python_lucy.JPG", desc: "Prefiere refugios apretados y humedad estable." },
+            "tarantula_roja": { name: "Tarántula Rodillas Rojas", temp: 26, humA: 65, humS: 40, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Brachypelma_hamorii_01.JPG/320px-Brachypelma_hamorii_01.JPG", desc: "Terrestre, humedad moderada en el sustrato." },
+            "escorpion_emp": { name: "Escorpión Emperador", temp: 28, humA: 80, humS: 70, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Pandinus_imperator_7.jpg/320px-Pandinus_imperator_7.jpg", desc: "Selva tropical, sustrato siempre húmedo." },
+            "hamster_enano": { name: "Hámster Enano", temp: 22, humA: 45, humS: 20, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Hamster_roborovskii_m.jpg/320px-Hamster_roborovskii_m.jpg", desc: "Evitar humedad alta en sustrato para prevenir hongos." },
+            "erizo": { name: "Erizo Africano", temp: 25, humA: 40, humS: 20, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Four-toed_Hedgehog.jpg/320px-Four-toed_Hedgehog.jpg", desc: "Sensible al frío, requiere ambiente seco." },
+            "cobaya": { name: "Cobaya / Cuy", temp: 21, humA: 50, humS: 30, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/George_the_guinea_pig.jpg/320px-George_the_guinea_pig.jpg", desc: "Necesita mucho heno y suelo limpio." },
+            "chinchilla": { name: "Chinchilla", temp: 19, humA: 35, humS: 15, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Chinchilla-01.jpg/320px-Chinchilla-01.jpg", desc: "¡Muy sensible al calor! Humedad muy baja." }
+        };
+
+        window.openTab = function(t) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(t).classList.add('active');
+            event.currentTarget.classList.add('active');
+        };
+
+        document.getElementById('speciesSelect').onchange = (e) => {
+            const s = speciesDB[e.target.value];
+            if(s) {
+                document.getElementById('animalName').innerText = s.name;
+                document.getElementById('animalDesc').innerText = s.desc;
+                document.getElementById('animalPhoto').src = s.img;
+                document.getElementById('animalStats').innerText = `Ideal: ${s.temp}°C | Aire: ${s.humA}% | Suelo: ${s.humS}%`;
+                
+                document.getElementById('setT').value = s.temp;
+                document.getElementById('setHA').value = s.humA;
+                document.getElementById('setHS').value = s.humS;
+                ['T', 'HA', 'HS'].forEach(id => document.getElementById('val'+id).innerText = document.getElementById('set'+id).value);
+            }
+        };
+
+        onValue(ref(db, 'actual'), (snap) => {
+            const d = snap.val();
+            if(d) {
+                document.getElementById("tempActual").innerText = (d.temp || 0).toFixed(1);
+                document.getElementById("humActual").innerText = (d.hum || 0).toFixed(0);
+                document.getElementById("soilActual").innerText = (d.soil || 0);
+                document.getElementById("barTemp").style.width = (d.temp * 2) + "%";
+                document.getElementById("barHum").style.width = d.hum + "%";
+                document.getElementById("barSoil").style.width = d.soil + "%";
+            }
+        });
+
+        document.getElementById("btnGuardar").onclick = () => {
+            set(ref(db, 'settings'), {
+                tempSet: parseInt(document.getElementById("setT").value),
+                humAirSet: parseInt(document.getElementById("setHA").value),
+                humSoilSet: parseInt(document.getElementById("setHS").value)
+            }).then(() => alert("Sincronizado con ESP32"));
+        };
+
+        ['T', 'HA', 'HS'].forEach(id => {
+            document.getElementById('set'+id).oninput = function() { document.getElementById('val'+id).innerText = this.value; };
+        });
+    </script>
+</body>
+</html>
